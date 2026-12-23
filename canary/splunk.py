@@ -18,6 +18,7 @@ from urllib.parse import urlencode, urlsplit
 from .model import (
     ALERT,
     APP,
+    GRACE,
     ID,
     POLICY,
     RULE,
@@ -248,8 +249,25 @@ class Client:
             facts.inconsistent = True
             return
         facts.matches = manifest(results)
-        if "alert_actions" in row:
-            facts.action = "webhook" in row["alert_actions"].split(",")
+        if "webhook" in row.get("alert_actions", "").split(","):
+            facts.action = True
+            facts.action_source = "scheduler"
+        elif pair.positive in facts.matches:
+            # Failed webhooks can leave alert_actions empty even after launch.
+            # Only an invocation for this validated scheduler SID resolves the gap.
+            launches = self.search(
+                f"index=_internal earliest={pair.due - SKEW} latest={pair.due + GRACE + 1} "
+                "source=*splunkd.log* component=sendmodalert action=webhook "
+                f'"Invoking modular alert" sid="{sid}" | table sid action component'
+            )
+            if any(
+                entry.get("sid") == sid
+                and entry.get("action") == "webhook"
+                and entry.get("component") == "sendmodalert"
+                for entry in launches
+            ):
+                facts.action = True
+                facts.action_source = "sendmodalert"
 
     def receipts(self, pair: Pair, facts: Facts) -> None:
         """Check health independently and correlate exact SID, manifest and delivery time."""

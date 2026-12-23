@@ -21,7 +21,7 @@ Without a profile, the fixed Docker aliases `splunk` and `receipt` select the is
 | Role | Reads | Writes and outbound traffic |
 |---|---|---|
 | Emitter | `hec` file with a dedicated HEC token restricted to `dispatch_lab` | Inserts expectation in local ledger, sends one [HEC event batch](https://help.splunk.com/en/data-management/collect-http-event-data/use-hec-in-splunk-enterprise/format-events-for-http-event-collector), records acceptance |
-| Observer | `login` file containing a separate HTTP Basic account and password joined by a colon | Searches the shadow index and scheduler history, reads saved search, dispatched job, final results and receipt endpoints, appends snapshots |
+| Observer | `login` file containing a separate HTTP Basic account and password joined by a colon | Searches the shadow index, scoped sendmodalert records and scheduler history, reads saved search, dispatched job, final results and receipt endpoints, appends snapshots |
 | Watch | Local ledger, opened read-only | Reports freshness without contacting Splunk or the receiver |
 | Receiver | Projected webhook payload | Writes separate receipt ledger before returning HTTP 200, no outbound calls |
 
@@ -67,7 +67,7 @@ The scheduled minute examines the half-open interval from two minutes before its
 | `rule`, `control_matched` | Compare field extraction, predicate and final result membership. A near miss must stay quiet. |
 | `configuration`, `correlation` | Review drift, actual job SPL, result count, SID and manifest before trusting a POST. |
 | `action_policy`, `action_or_delivery` | Examine suppression, action selection, webhook allowlist and action logs. Absent action telemetry cannot locate delivery failure. |
-| `delivery`, `delivery_or_receiver` | The scheduler selected the action. Verify launch, network route, sink health and durable writes. Selection alone cannot prove an outbound request. |
+| `delivery`, `delivery_or_receiver` | The scheduler listed the action or a matching invocation was found. Verify launch, network route, sink health and durable writes. Selection alone cannot prove an outbound request. |
 | `duplicate`, `late_delivery` | Review receipt times, retries and overlapping dispatch. Only deliveries visible at observation time count. |
 | `unknown` | Inspect each finding and evidence gap. Check clock synchronization, simultaneous faults, job expiry and collector permissions. |
 | `shadow_pass` | See the [per-probe limits](coverage.md). Keep production monitoring independent. |

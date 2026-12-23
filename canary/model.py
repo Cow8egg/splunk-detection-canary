@@ -129,6 +129,7 @@ class Facts:
     gaps: list[str] = field(default_factory=list)
     scan_count: int | None = None
     search_ms: int | None = None
+    action_source: str | None = None
 
 
 def diagnose(pair: Pair, f: Facts, now: int) -> dict[str, Any]:
@@ -146,7 +147,7 @@ def diagnose(pair: Pair, f: Facts, now: int) -> dict[str, Any]:
     if positive:
         last = "positive_match"
         if f.action:
-            last = "action_selected"
+            last = "action_invoked" if f.action_source == "sendmodalert" else "action_selected"
         if f.received:
             last = "receiver"
 

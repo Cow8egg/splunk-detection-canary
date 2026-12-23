@@ -49,6 +49,7 @@ class Observer(unittest.TestCase):
         self.receipts = [[job_key(self.sid), 246, self.members]]
         self.sent = []
         self.queries = []
+        self.launches = []
         self.code = 0
         self.warn = False
         fixture = self
@@ -70,7 +71,9 @@ class Observer(unittest.TestCase):
                     return
                 query = parse_qs(body.decode())["search"][0]
                 fixture.queries.append(query)
-                if query.startswith("search index=_internal"):
+                if "component=sendmodalert" in query:
+                    self.reply({"results": fixture.launches})
+                elif query.startswith("search index=_internal"):
                     self.reply({"results": fixture.scheduler})
                 else:
                     self.reply(
@@ -131,6 +134,19 @@ class Observer(unittest.TestCase):
             self.assertIn("| fields _raw _time _indextime | spath", query)
         self.events[0]["attempt"] = ["1", "1"]
         self.assertEqual(self.verify(), "unknown")
+
+    def test_empty_scheduler_field_can_follow_a_failed_webhook(self):
+        self.scheduler[0]["alert_actions"] = ""
+        self.receipts = []
+        self.assertEqual(self.verify(), "action_or_delivery")
+        record = {"sid": self.sid, "component": "sendmodalert", "action": "webhook"}
+        for change in ({"sid": "scheduler_other"}, {"action": "mail"}, {"component": "other"}):
+            self.launches = [{**record, **change}]
+            self.assertEqual(self.verify(), "action_or_delivery")
+        self.launches = [record]
+        self.assertEqual(self.verify(), "delivery")
+        self.assertIn(f'sid="{self.sid}"', self.queries[-1])
+        self.assertIn('"Invoking modular alert"', self.queries[-1])
 
     def test_another_sid_cannot_confirm(self):
         self.receipts[0][0] = job_key("scheduler_other")
