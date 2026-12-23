@@ -1,0 +1,7 @@
+[]
+access = read : [ admin ], write : [ admin ]
+export = none
+
+[savedsearches/ParcelDeferrals]
+owner = admin
+export = none

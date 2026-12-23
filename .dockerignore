@@ -1,0 +1,8 @@
+*
+!canary
+!canary/*.py
+!splunk
+!splunk/dispatch_monitor
+!splunk/dispatch_monitor/default
+!splunk/dispatch_monitor/default/savedsearches.conf
+**/__pycache__

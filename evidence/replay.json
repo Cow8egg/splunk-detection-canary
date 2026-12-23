@@ -1,0 +1,78 @@
+{
+  "experiment": "synthetic handoff replay",
+  "nominal_pairs": 25,
+  "fault_pairs": 450,
+  "false_healthy": {
+    "source_only": 425,
+    "indexed_pair": 325,
+    "full_path": 0
+  },
+  "unknown_faults": 100,
+  "unknown_rate": 0.2222,
+  "duplicate_alerts": 50,
+  "modeled_seconds_to_single_finding": {
+    "count": 350,
+    "p50": 144,
+    "p95": 166
+  },
+  "hec_body_bytes_per_pair": 947,
+  "stage_matrix": {
+    "nominal": {
+      "shadow_pass": 25
+    },
+    "source": {
+      "source": 25
+    },
+    "ingestion": {
+      "ingestion": 25
+    },
+    "late_arrival": {
+      "late_arrival": 25
+    },
+    "skipped": {
+      "execution": 25
+    },
+    "partial": {
+      "execution": 25
+    },
+    "window": {
+      "window": 25
+    },
+    "rule": {
+      "rule": 25
+    },
+    "control_matched": {
+      "control_matched": 25
+    },
+    "action_policy": {
+      "action_policy": 25
+    },
+    "delivery": {
+      "delivery": 25
+    },
+    "receiver_down": {
+      "delivery_or_receiver": 25
+    },
+    "late_delivery": {
+      "late_delivery": 25
+    },
+    "duplicate": {
+      "duplicate": 25
+    },
+    "configuration": {
+      "configuration": 25
+    },
+    "clock": {
+      "unknown": 25
+    },
+    "collector_gap": {
+      "unknown": 25
+    },
+    "loss_and_skip": {
+      "unknown": 25
+    },
+    "drift_and_duplicate": {
+      "unknown": 25
+    }
+  }
+}

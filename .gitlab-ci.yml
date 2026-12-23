@@ -1,0 +1,27 @@
+variables:
+  GIT_DEPTH: "0"
+  GIT_STRATEGY: clone
+
+verify:
+  tags: [isolated-linux-amd64]
+  timeout: 25m
+  script:
+    - |
+      set -euo pipefail
+      scratch=$(mktemp -d)
+      finish() {
+        result=$?
+        trap - EXIT
+        bash ci/guard.sh || result=1
+        rm -rf -- "$scratch"
+        exit "$result"
+      }
+      trap finish EXIT
+      bash ci/guard.sh
+      bash ci/audit.sh
+      python3 -m venv "$scratch/venv"
+      source "$scratch/venv/bin/activate"
+      python3 -m pip install --require-hashes -r requirements-dev.txt
+      bash check.sh
+      docker build -t dispatch-probe:ci .
+      docker run --rm --network none --read-only --cap-drop ALL dispatch-probe:ci demo | diff -u evidence/replay.json -

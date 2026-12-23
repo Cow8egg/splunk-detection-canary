@@ -1,0 +1,30 @@
+name: Canary verification
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        python: ['3.12', '3.15']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python3 -m pip install --require-hashes -r requirements-dev.txt
+      - run: bash check.sh
+      - name: Replay without external network access
+        if: matrix.python == '3.15'
+        run: |
+          set -euo pipefail
+          docker build -t dispatch-probe:ci .
+          docker run --rm --network none --read-only --cap-drop ALL dispatch-probe:ci demo | diff -u evidence/replay.json -
+      - if: always()
+        run: bash ci/guard.sh
