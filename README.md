@@ -2,6 +2,8 @@
 
 A parcel can appear in Splunk while the scheduled detection silently stops delivering alerts. This monitor follows a pair of harmless shipment histories from an external ledger through the scheduled job to a separate webhook receiver.
 
+In a [live Enterprise trial](docs/verification.md#alert-capable-acceptance-run), stopping the receiver left the search green and the action field blank. The monitor traced the webhook invocation and isolated the failure to delivery or the receiver. After recovery it verified one receipt containing both expected matches and no near miss.
+
 In a [deterministic replay](evidence/replay.json) of **450 faulty pairs**, indexing alone would have reported 325 healthy. The full check reported zero healthy and left 100 unresolved.
 
 | Evidence required for a pass | False passes on injected faults |

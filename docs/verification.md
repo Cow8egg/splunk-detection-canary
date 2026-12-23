@@ -47,3 +47,16 @@ The first omission-of-send experiment exposed an assertion that ran only inside 
 With the receiver stopped, Splunk Enterprise 10.9.0 completed a six-event search successfully and returned a positive match. Its scheduler record had a blank `alert_actions` field. The independent job-specific action log showed an invocation and the receiver had no receipt. Treating the blank field as a negative produced the wrong diagnosis.
 
 The [regression test](../tests/test_observer.py) covers absent invocation evidence, unrelated jobs, another action, another component and the correct invocation. Missing evidence is inconclusive. The additional lookup only runs for a matching positive without scheduler confirmation. Delivery still requires an independent receipt.
+
+## Alert-capable acceptance run
+
+On 23 December 2026 a fresh Splunk Enterprise 10.9.0 trial ran the two scheduled windows in [the isolated lab](lab.md). Linux amd64 ran under Rosetta on Apple Silicon. Both windows passed strict TLS verification for HEC and REST, configuration checks, complete index checks and final job correlation. Each emitted pair contributed 947 bytes of event JSON before protocol overhead.
+
+| Receiver | Events scanned | Job ms | Matching parcels | Action evidence | Receipts | Verdict |
+|---|---:|---:|---:|---|---:|---|
+| Offline | 6 | 185 | 1 | sendmodalert | 0 | delivery_or_receiver |
+| Restored | 10 | 213 | 2 | scheduler | 1 | shadow_pass |
+
+The failed window had an empty scheduler action field. A separate join of scheduler and invocation records confirmed one matching webhook launch. In recovery, one receipt contained the full manifest for the positive plus an unrelated parcel. The recorded difference between dispatch and arrival was 1 s at whole-second precision. Both windows excluded the near miss. No duplicate arrived before observation.
+
+These two samples establish the observed failure and recovery in this lab. They cannot establish production availability, a latency percentile, or delivery to any real incident destination.
