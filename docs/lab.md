@@ -2,7 +2,7 @@
 
 This drill provisions a dedicated Splunk Enterprise instance. Run it only with authorization for the selected image, startup terms and alert-capable license. The script has no acceptance defaults. Consult [Splunk's container guide](https://splunk.github.io/docker-splunk/ADVANCED.html) for the applicable settings and provision `SPLUNK_GENERAL_TERMS` and `SPLUNK_START_ARGS` in the launcher environment. Supply no passwords there. No production service, page destination or host port is required.
 
-Use a disposable Docker engine capable of Linux amd64 containers, Bash, Python 3.12+, tar and OpenSSL 3 or newer. Allow time for the image pull, two startup health checks and two scheduled search windows. The [runner](../lab/run.sh) pins Splunk Enterprise 10.9.0 by digest and builds the Python tool from the checkout.
+Use a disposable Docker engine capable of Linux amd64 containers, Bash, Python 3.12+, tar and OpenSSL 3 or newer. Allow time for the image pull, two startup health checks and two scheduled search windows. Each boot gets at most 300 health polls spaced five seconds apart. Startup time never extends a probe deadline. On a constrained host, run the trial separately from other heavy builds. The [runner](../lab/run.sh) pins Splunk Enterprise 10.9.0 by digest and builds the Python tool from the checkout.
 
 ```sh
 bash lab/run.sh

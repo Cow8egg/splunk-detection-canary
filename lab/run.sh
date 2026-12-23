@@ -23,7 +23,9 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 wait_ready() {
   local tries
-  for tries in {1..120}; do
+  # First boot on an emulated CPU can take longer than the image health grace.
+  # The scheduled-event clocks start only after both health checks pass.
+  for tries in {1..300}; do
     if [[ $(docker inspect --format '{{.State.Health.Status}}' "$spl") == healthy ]]; then return; fi
     if [[ $(docker inspect --format '{{.State.Running}}' "$spl") != true ]]; then
       echo "Splunk exited. Verify licensing, architecture and memory." >&2
